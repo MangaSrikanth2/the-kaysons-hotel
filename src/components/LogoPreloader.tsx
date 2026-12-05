@@ -3,15 +3,21 @@
 import { useEffect, useRef, useState } from "react";
 
 interface LogoPreloaderProps {
-  heroReady: boolean;
   onComplete: () => void;
 }
 
-export function LogoPreloader({ heroReady, onComplete }: LogoPreloaderProps) {
+export function LogoPreloader({ onComplete }: LogoPreloaderProps) {
   const logoImgRef = useRef<HTMLImageElement | null>(null);
+  const completedRef = useRef(false);
   const [minElapsed, setMinElapsed] = useState(false);
   const [logoLoaded, setLogoLoaded] = useState(false);
   const [exiting, setExiting] = useState(false);
+
+  const finishOnce = () => {
+    if (completedRef.current) return;
+    completedRef.current = true;
+    onComplete();
+  };
 
   useEffect(() => {
     if (logoImgRef.current?.complete && logoImgRef.current.naturalWidth > 0) {
@@ -26,30 +32,29 @@ export function LogoPreloader({ heroReady, onComplete }: LogoPreloaderProps) {
     if (prefersReduced) {
       setMinElapsed(true);
       setExiting(true);
-      onComplete();
+      finishOnce();
       return;
     }
 
-    const minTimer = window.setTimeout(() => setMinElapsed(true), 1050);
-    // Safety fallback so slow assets never trap the splash screen
+    const minTimer = window.setTimeout(() => setMinElapsed(true), 1000);
     const maxTimer = window.setTimeout(() => {
       setExiting(true);
-      window.setTimeout(onComplete, 550);
-    }, 2400);
+      window.setTimeout(finishOnce, 520);
+    }, 2000);
 
     return () => {
       window.clearTimeout(minTimer);
       window.clearTimeout(maxTimer);
     };
-  }, [onComplete]);
+  }, []);
 
   useEffect(() => {
-    if (minElapsed && heroReady && logoLoaded && !exiting) {
+    if (minElapsed && logoLoaded && !exiting) {
       setExiting(true);
-      const doneTimer = window.setTimeout(onComplete, 580);
+      const doneTimer = window.setTimeout(finishOnce, 520);
       return () => window.clearTimeout(doneTimer);
     }
-  }, [minElapsed, heroReady, logoLoaded, exiting, onComplete]);
+  }, [minElapsed, logoLoaded, exiting]);
 
   return (
     <div
@@ -62,7 +67,6 @@ export function LogoPreloader({ heroReady, onComplete }: LogoPreloaderProps) {
           : "translate-y-0 opacity-100"
       }`}
     >
-      {/* Subtle architectural radial spotlight */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-45"
@@ -73,7 +77,6 @@ export function LogoPreloader({ heroReady, onComplete }: LogoPreloaderProps) {
       />
 
       <div className="relative flex flex-col items-center">
-        {/* Official Circular Emblem with Animated Champagne Gold Halo Ring */}
         <div className="animate-logo-enter relative flex h-36 w-36 items-center justify-center sm:h-44 sm:w-44">
           <svg
             viewBox="0 0 132 132"
@@ -111,7 +114,6 @@ export function LogoPreloader({ heroReady, onComplete }: LogoPreloaderProps) {
           </div>
         </div>
 
-        {/* Brand Location Caption */}
         <div className="mt-7 text-center">
           <p className="font-serif text-xl tracking-[0.22em] text-ivory sm:text-2xl">
             THE KAYSONS HOTEL
@@ -121,7 +123,6 @@ export function LogoPreloader({ heroReady, onComplete }: LogoPreloaderProps) {
           </p>
         </div>
 
-        {/* Hairline Champagne Progress Indicator */}
         <div className="mt-6 h-[1.5px] w-44 overflow-hidden rounded-full bg-ivory/15">
           <div className="animate-preloader-bar h-full w-full bg-gradient-to-r from-gold-muted via-gold to-gold-light" />
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Navbar } from "./Navbar";
 import { HeroSection } from "./HeroSection";
 import { AboutSection } from "./AboutSection";
@@ -15,6 +15,7 @@ import { ReservationModal } from "./ReservationModal";
 import { RequestLookupModal } from "./RequestLookupModal";
 import { SmoothScroll } from "./SmoothScroll";
 import { LogoPreloader } from "./LogoPreloader";
+import { WebsiteSkeleton } from "./WebsiteSkeleton";
 import type { BookingDraft } from "./BookingBar";
 
 function addDaysIso(offsetDays: number): string {
@@ -41,6 +42,10 @@ export function HotelExperience() {
 
   const [heroReady, setHeroReady] = useState(false);
   const [preloaderVisible, setPreloaderVisible] = useState(true);
+  const [skeletonMinElapsed, setSkeletonMinElapsed] = useState(false);
+  const [skeletonVisible, setSkeletonVisible] = useState(true);
+  const [skeletonFading, setSkeletonFading] = useState(false);
+  const skeletonDismissedRef = useRef(false);
 
   const handleHeroReady = useCallback(() => {
     setHeroReady(true);
@@ -49,6 +54,41 @@ export function HotelExperience() {
   const handlePreloaderComplete = useCallback(() => {
     setPreloaderVisible(false);
   }, []);
+
+  const dismissSkeleton = useCallback(() => {
+    if (skeletonDismissedRef.current) return;
+    skeletonDismissedRef.current = true;
+    setSkeletonFading(true);
+    window.setTimeout(() => setSkeletonVisible(false), 450);
+  }, []);
+
+  // After logo preloader completes, show full-page WebsiteSkeleton briefly
+  useEffect(() => {
+    if (preloaderVisible) return;
+
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReduced) {
+      skeletonDismissedRef.current = true;
+      setSkeletonVisible(false);
+      return;
+    }
+
+    const minTimer = window.setTimeout(() => setSkeletonMinElapsed(true), 650);
+    const maxTimer = window.setTimeout(dismissSkeleton, 1600);
+
+    return () => {
+      window.clearTimeout(minTimer);
+      window.clearTimeout(maxTimer);
+    };
+  }, [preloaderVisible, dismissSkeleton]);
+
+  useEffect(() => {
+    if (!preloaderVisible && skeletonMinElapsed && heroReady) {
+      dismissSkeleton();
+    }
+  }, [preloaderVisible, skeletonMinElapsed, heroReady, dismissSkeleton]);
 
   const openReservationFlow = (step: 1 | 2 | 3 | 4 = 1, roomId?: string) => {
     if (roomId) {
@@ -60,14 +100,25 @@ export function HotelExperience() {
 
   return (
     <div className="relative min-h-screen bg-ivory text-charcoal">
-      <SmoothScroll locked={preloaderVisible || reservationOpen || lookupOpen} />
+      <SmoothScroll
+        locked={preloaderVisible || skeletonVisible || reservationOpen || lookupOpen}
+      />
 
-      {/* Official Brand Logo Preloader Before Entering Website */}
+      {/* Phase 1: Official Brand Logo Preloader Before Entering Website */}
       {preloaderVisible && (
-        <LogoPreloader
-          heroReady={heroReady}
-          onComplete={handlePreloaderComplete}
-        />
+        <LogoPreloader onComplete={handlePreloaderComplete} />
+      )}
+
+      {/* Phase 2: Full-Page Website Skeleton Shimmer Before Final Reveal */}
+      {skeletonVisible && (
+        <div
+          aria-hidden="true"
+          className={`fixed inset-0 z-50 overflow-hidden transition-opacity duration-500 ease-editorial ${
+            skeletonFading ? "pointer-events-none opacity-0" : "opacity-100"
+          }`}
+        >
+          <WebsiteSkeleton />
+        </div>
       )}
 
       <Navbar
