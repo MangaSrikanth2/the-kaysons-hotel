@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Navbar } from "./Navbar";
 import { HeroSection } from "./HeroSection";
@@ -11,12 +12,20 @@ import { GallerySection } from "./GallerySection";
 import { ReviewsSection } from "./ReviewsSection";
 import { LocationSection } from "./LocationSection";
 import { Footer } from "./Footer";
-import { ReservationModal } from "./ReservationModal";
-import { RequestLookupModal } from "./RequestLookupModal";
 import { SmoothScroll } from "./SmoothScroll";
 import { LogoPreloader } from "./LogoPreloader";
 import { WebsiteSkeleton } from "./WebsiteSkeleton";
 import type { BookingDraft } from "./BookingBar";
+
+const ReservationModal = dynamic(
+  () => import("./ReservationModal").then((m) => m.ReservationModal),
+  { ssr: false }
+);
+
+const RequestLookupModal = dynamic(
+  () => import("./RequestLookupModal").then((m) => m.RequestLookupModal),
+  { ssr: false }
+);
 
 function addDaysIso(offsetDays: number): string {
   const d = new Date();
@@ -59,10 +68,10 @@ export function HotelExperience() {
     if (skeletonDismissedRef.current) return;
     skeletonDismissedRef.current = true;
     setSkeletonFading(true);
-    window.setTimeout(() => setSkeletonVisible(false), 450);
+    window.setTimeout(() => setSkeletonVisible(false), 300);
   }, []);
 
-  // After logo preloader completes, show full-page WebsiteSkeleton briefly
+  // Brief shimmer handoff after logo preloader — dismisses as soon as hero image is ready
   useEffect(() => {
     if (preloaderVisible) return;
 
@@ -75,8 +84,8 @@ export function HotelExperience() {
       return;
     }
 
-    const minTimer = window.setTimeout(() => setSkeletonMinElapsed(true), 650);
-    const maxTimer = window.setTimeout(dismissSkeleton, 1600);
+    const minTimer = window.setTimeout(() => setSkeletonMinElapsed(true), 220);
+    const maxTimer = window.setTimeout(dismissSkeleton, 750);
 
     return () => {
       window.clearTimeout(minTimer);
@@ -104,16 +113,16 @@ export function HotelExperience() {
         locked={preloaderVisible || skeletonVisible || reservationOpen || lookupOpen}
       />
 
-      {/* Phase 1: Official Brand Logo Preloader Before Entering Website */}
+      {/* Phase 1: Official Brand Logo Preloader */}
       {preloaderVisible && (
         <LogoPreloader onComplete={handlePreloaderComplete} />
       )}
 
-      {/* Phase 2: Full-Page Website Skeleton Shimmer Before Final Reveal */}
+      {/* Phase 2: Brief Website Skeleton Shimmer Until Hero Visual Ready */}
       {skeletonVisible && (
         <div
           aria-hidden="true"
-          className={`fixed inset-0 z-50 overflow-hidden transition-opacity duration-500 ease-editorial ${
+          className={`fixed inset-0 z-50 overflow-hidden transition-opacity duration-300 ease-editorial ${
             skeletonFading ? "pointer-events-none opacity-0" : "opacity-100"
           }`}
         >
@@ -156,18 +165,22 @@ export function HotelExperience() {
         onOpenLookup={() => setLookupOpen(true)}
       />
 
-      <ReservationModal
-        isOpen={reservationOpen}
-        onClose={() => setReservationOpen(false)}
-        draft={bookingDraft}
-        onChangeDraft={setBookingDraft}
-        initialStep={reservationStep}
-      />
+      {reservationOpen && (
+        <ReservationModal
+          isOpen={reservationOpen}
+          onClose={() => setReservationOpen(false)}
+          draft={bookingDraft}
+          onChangeDraft={setBookingDraft}
+          initialStep={reservationStep}
+        />
+      )}
 
-      <RequestLookupModal
-        isOpen={lookupOpen}
-        onClose={() => setLookupOpen(false)}
-      />
+      {lookupOpen && (
+        <RequestLookupModal
+          isOpen={lookupOpen}
+          onClose={() => setLookupOpen(false)}
+        />
+      )}
     </div>
   );
 }

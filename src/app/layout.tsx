@@ -63,6 +63,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <link rel="preload" as="image" href="/images/kaysons-logo.png" />
+        <link rel="preload" as="image" href="/images/hero-hotel.jpg" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"

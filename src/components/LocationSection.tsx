@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Clock,
   ExternalLink,
@@ -18,7 +18,25 @@ interface LocationSectionProps {
 }
 
 export function LocationSection({ onBookStay }: LocationSectionProps) {
+  const [shouldLoadMap, setShouldLoadMap] = useState(false);
   const [mapLoaded, setMapLoaded] = useState(false);
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const node = mapContainerRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShouldLoadMap(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "450px 0px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section id="location" className="bg-cream py-24 sm:py-32">
@@ -138,9 +156,12 @@ export function LocationSection({ onBookStay }: LocationSectionProps) {
             </div>
           </Reveal>
 
-          {/* Right: Embedded Google Maps */}
+          {/* Right: Embedded Google Maps (Deferred Until Near Viewport) */}
           <Reveal className="lg:col-span-7" delayMs={120}>
-            <div className="relative h-full min-h-[420px] overflow-hidden rounded-sm border border-gold/30 bg-ivory shadow-card">
+            <div
+              ref={mapContainerRef}
+              className="relative h-full min-h-[420px] overflow-hidden rounded-sm border border-gold/30 bg-ivory shadow-card"
+            >
               {!mapLoaded && (
                 <div
                   aria-hidden="true"
@@ -152,16 +173,18 @@ export function LocationSection({ onBookStay }: LocationSectionProps) {
                   </span>
                 </div>
               )}
-              <iframe
-                title="The Kaysons Hotel Shamshabad Map"
-                src={HOTEL_INFO.contact.mapEmbedUrl}
-                onLoad={() => setMapLoaded(true)}
-                className={`h-full min-h-[420px] w-full border-0 transition-opacity duration-500 ${
-                  mapLoaded ? "opacity-100" : "opacity-0"
-                }`}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
+              {shouldLoadMap && (
+                <iframe
+                  title="The Kaysons Hotel Shamshabad Map"
+                  src={HOTEL_INFO.contact.mapEmbedUrl}
+                  onLoad={() => setMapLoaded(true)}
+                  className={`h-full min-h-[420px] w-full border-0 transition-opacity duration-500 ${
+                    mapLoaded ? "opacity-100" : "opacity-0"
+                  }`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              )}
               <a
                 href={HOTEL_INFO.contact.gbpUrl}
                 target="_blank"

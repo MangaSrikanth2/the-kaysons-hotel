@@ -18,9 +18,9 @@ export function SmoothScroll({ locked = false }: SmoothScrollProps) {
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.115,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
+      wheelMultiplier: 1,
       touchMultiplier: 1.1,
     });
     lenisRef.current = lenis;
@@ -54,7 +54,7 @@ export function SmoothScroll({ locked = false }: SmoothScrollProps) {
       event.preventDefault();
       lenis.scrollTo(target as HTMLElement, {
         offset: -68,
-        duration: 1.35,
+        duration: 1.05,
       });
     };
 

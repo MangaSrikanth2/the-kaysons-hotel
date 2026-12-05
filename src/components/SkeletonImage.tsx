@@ -8,6 +8,7 @@ interface SkeletonImageProps {
   className?: string;
   wrapperClassName?: string;
   variant?: "light" | "dark";
+  priority?: boolean;
   onReady?: () => void;
 }
 
@@ -17,6 +18,7 @@ export function SkeletonImage({
   className = "",
   wrapperClassName = "relative h-full w-full",
   variant = "light",
+  priority = false,
   onReady,
 }: SkeletonImageProps) {
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -45,6 +47,9 @@ export function SkeletonImage({
         ref={imgRef}
         src={src}
         alt={alt}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+        fetchPriority={priority ? "high" : "auto"}
         onLoad={() => {
           setLoaded(true);
           onReady?.();
@@ -53,11 +58,10 @@ export function SkeletonImage({
           setLoaded(true);
           onReady?.();
         }}
-        className={`${className} transition-opacity duration-700 ease-editorial ${
+        className={`${className} transition-opacity duration-500 ease-editorial ${
           loaded ? "opacity-100" : "opacity-0"
         }`}
       />
     </div>
   );
 }
-

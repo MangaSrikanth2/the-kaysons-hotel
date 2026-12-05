@@ -20,13 +20,21 @@ export function HeroSection({
   onFirstHeroReady,
 }: HeroSectionProps) {
   const [activeSlide, setActiveSlide] = useState(0);
+  const [mountSecondarySlides, setMountSecondarySlides] = useState(false);
   const parallaxRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    const hydrateSlidesTimer = window.setTimeout(() => {
+      setMountSecondarySlides(true);
+    }, 1000);
     const timer = window.setInterval(() => {
+      setMountSecondarySlides(true);
       setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
     }, 6500);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearTimeout(hydrateSlidesTimer);
+      window.clearInterval(timer);
+    };
   }, []);
 
   useEffect(() => {
@@ -66,24 +74,30 @@ export function HeroSection({
         ref={parallaxRef}
         className="pointer-events-none absolute inset-0 will-change-transform"
       >
-        {HERO_SLIDES.map((slide, idx) => (
-          <div
-            key={slide.id}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-editorial ${
-              idx === activeSlide ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            <SkeletonImage
-              src={slide.image}
-              alt={slide.headline}
-              variant="dark"
-              onReady={idx === 0 ? onFirstHeroReady : undefined}
-              className={`h-full w-full object-cover ${
-                idx === activeSlide ? "animate-ken-burns" : ""
+        {HERO_SLIDES.map((slide, idx) => {
+          if (idx > 0 && !mountSecondarySlides && idx !== activeSlide) {
+            return null;
+          }
+          return (
+            <div
+              key={slide.id}
+              className={`absolute inset-0 transition-opacity duration-1000 ease-editorial ${
+                idx === activeSlide ? "opacity-100" : "opacity-0"
               }`}
-            />
-          </div>
-        ))}
+            >
+              <SkeletonImage
+                src={slide.image}
+                alt={slide.headline}
+                variant="dark"
+                priority={idx === 0}
+                onReady={idx === 0 ? onFirstHeroReady : undefined}
+                className={`h-full w-full object-cover ${
+                  idx === activeSlide ? "animate-ken-burns" : ""
+                }`}
+              />
+            </div>
+          );
+        })}
         {/* Layered Editorial Scrim */}
         <div className="absolute inset-0 bg-gradient-to-b from-charcoal/75 via-forest-deep/45 to-forest-deep/90" />
         <div className="absolute inset-0 bg-gradient-to-r from-forest-deep/75 via-transparent to-charcoal/40" />

@@ -36,11 +36,11 @@ export function LogoPreloader({ onComplete }: LogoPreloaderProps) {
       return;
     }
 
-    const minTimer = window.setTimeout(() => setMinElapsed(true), 1000);
+    const minTimer = window.setTimeout(() => setMinElapsed(true), 380);
     const maxTimer = window.setTimeout(() => {
       setExiting(true);
-      window.setTimeout(finishOnce, 520);
-    }, 2000);
+      window.setTimeout(finishOnce, 280);
+    }, 950);
 
     return () => {
       window.clearTimeout(minTimer);
@@ -51,7 +51,7 @@ export function LogoPreloader({ onComplete }: LogoPreloaderProps) {
   useEffect(() => {
     if (minElapsed && logoLoaded && !exiting) {
       setExiting(true);
-      const doneTimer = window.setTimeout(finishOnce, 520);
+      const doneTimer = window.setTimeout(finishOnce, 280);
       return () => window.clearTimeout(doneTimer);
     }
   }, [minElapsed, logoLoaded, exiting]);
@@ -61,7 +61,7 @@ export function LogoPreloader({ onComplete }: LogoPreloaderProps) {
       role="status"
       aria-live="polite"
       aria-label="Loading The Kaysons Hotel"
-      className={`fixed inset-0 z-[60] flex flex-col items-center justify-center bg-forest-deep px-6 text-ivory transition-all duration-700 ease-editorial ${
+      className={`fixed inset-0 z-[60] flex flex-col items-center justify-center bg-forest-deep px-6 text-ivory transition-all duration-300 ease-editorial ${
         exiting
           ? "pointer-events-none -translate-y-4 opacity-0"
           : "translate-y-0 opacity-100"
