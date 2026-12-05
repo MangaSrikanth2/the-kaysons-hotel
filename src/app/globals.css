@@ -1,0 +1,231 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-cormorant: "Cormorant Garamond", Georgia, serif;
+  --font-jakarta: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-forest: #183c32;
+  --color-gold: #c6a66b;
+  --color-ivory: #f8f5ef;
+  --color-cream: #eae3d6;
+  --color-charcoal: #242723;
+  --color-sage: #a5b5a2;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #f8f5ef;
+  color: #242723;
+}
+
+/* Lenis smooth scroll base rules */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  background-color: #f8f5ef;
+  color: #242723;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: #183c32;
+  color: #f8f5ef;
+}
+
+/* Luxury Shimmer Skeletons */
+@keyframes luxuryShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    110deg,
+    #eae3d6 22%,
+    #f8f5ef 38%,
+    rgba(198, 166, 107, 0.22) 48%,
+    #f8f5ef 58%,
+    #eae3d6 78%
+  );
+  background-size: 220% 100%;
+  animation: luxuryShimmer 1.65s ease-in-out infinite;
+}
+
+.skeleton-shimmer-dark {
+  background: linear-gradient(
+    110deg,
+    #143229 22%,
+    #1e493d 40%,
+    rgba(198, 166, 107, 0.2) 50%,
+    #1e493d 60%,
+    #143229 78%
+  );
+  background-size: 220% 100%;
+  animation: luxuryShimmer 1.65s ease-in-out infinite;
+}
+
+/* Editorial scroll reveal */
+.reveal-base {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-base.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.975);
+  transition:
+    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-scale.reveal-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@keyframes slowKenBurns {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.08) translate3d(-0.6%, -0.6%, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: slowKenBurns 16s ease-out forwards;
+}
+
+@keyframes scrollPulse {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(8px);
+    opacity: 1;
+  }
+}
+
+.animate-scroll-line {
+  animation: scrollPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes logoRingDraw {
+  0% {
+    stroke-dashoffset: 377;
+    transform: rotate(-90deg);
+  }
+  100% {
+    stroke-dashoffset: 0;
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes logoEmblemEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes preloaderBar {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.animate-logo-ring {
+  stroke-dasharray: 377;
+  stroke-dashoffset: 377;
+  transform-origin: center;
+  animation: logoRingDraw 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-logo-enter {
+  animation: logoEmblemEnter 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-preloader-bar {
+  transform-origin: left;
+  animation: preloaderBar 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Custom hairline scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #eae3d6;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #183c32;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #c6a66b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-base,
+  .reveal-scale {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .animate-ken-burns,
+  .animate-scroll-line,
+  .animate-logo-ring,
+  .animate-logo-enter,
+  .animate-preloader-bar,
+  .skeleton-shimmer,
+  .skeleton-shimmer-dark {
+    animation: none !important;
+  }
+}
